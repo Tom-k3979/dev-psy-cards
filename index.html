@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>言語発達・心理検査フラッシュカード | ST国試対策</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            slateBg: '#f4f6f9',
+            ink: '#16202a',
+            muted: '#5c6b7a',
+            accent: '#0f5c6e',
+            accentSoft: '#e3f1f5',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 3Dカード反転用のスタイル（Tailwindの標準ユーティリティを補完） */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* スクロールバーの細身化（横スクロール防止と視認性向上） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slateBg text-ink min-h-screen antialiased selection:bg-accent selection:text-white">
+  <!-- パスコードロック画面 -->
+  <section
+    id="lockScreen"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slateBg/95 backdrop-blur-sm p-4"
+    aria-label="パスコード認証画面"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200/80">
+      <div class="flex items-center justify-between mb-5">
+        <span class="inline-flex items-center gap-2 rounded-full bg-accentSoft px-3.5 py-1 text-xs font-semibold text-accent">
+          ST国試対策 ・ 言語発達障害学
+        </span>
+        <span class="text-xs font-medium text-muted">全33カード</span>
+      </div>
+
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-ink mb-2">
+        検査・適応年齢フラッシュカード
+      </h1>
+      <p class="text-sm text-muted leading-relaxed mb-6">
+        全体発達・知能・言語発達・学習認知・その他の心理検査を効率よく復習するための学習アプリです。続行するにはパスコードを入力してください。
+      </p>
+
+      <form id="unlockForm" class="space-y-4" novalidate>
+        <div>
+          <label for="passcodeInput" class="block text-xs font-semibold text-ink mb-1.5">
+            パスコード
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="passcodeInput"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="パスコードを入力"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50/60 px-4 py-3.5 pr-12 text-base font-medium text-ink placeholder:text-slate-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20 transition"
+            />
+            <button
+              type="button"
+              id="togglePassBtn"
+              aria-label="パスコードの表示・非表示を切り替え"
+              class="absolute right-2.5 p-2 rounded-xl text-muted hover:text-ink hover:bg-slate-200/60 transition"
+            >
+              <!-- 目アイコン（表示切替） -->
+              <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p id="passError" class="mt-2 text-xs font-medium text-rose-600 hidden" role="alert">
+            パスコードが正しくありません。もう一度入力してください。
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-2xl bg-accent px-5 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-[#0b4756] active:scale-[0.99] transition"
+        >
+          ロックを解除して学習を始める
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-muted flex items-center justify-between">
+        <span>オフライン / 静的ホスティング対応</span>
+        <span>進捗は端末内に保存</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- メイン学習アプリ -->
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>
+            <h1 class="text-sm sm:text-base font-bold text-ink truncate">
+              検査・適応年齢フラッシュカード
+            </h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-muted truncate">
+            全体発達・知能・言語発達・学習認知・その他心理検査
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="shuffleBtn"
+            title="カード順をシャッフル"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-ink hover:bg-slate-100 active:scale-[0.98] transition"
+          >
+            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">シャッフル</span>
+          </button>
+
+          <button
+            type="button"
+            id="lockBtn"
+            title="画面をロックする"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-muted hover:text-ink hover:bg-slate-50 active:scale-[0.98] transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>ロック</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗バー -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-ink">
+              習得済み: <span id="masteredCount" class="text-emerald-700">0</span> / <span id="totalCardsCount">33</span>
+            </span>
+            <span class="text-muted">
+              要復習: <span id="reviewCount" class="font-semibold text-amber-700">0</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            id="resetProgressBtn"
+            class="text-[11px] font-medium text-muted hover:text-rose-600 underline underline-offset-2 transition"
+          >
+            進捗リセット
+          </button>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+          <div
+            id="progressBarFill"
+            class="h-full bg-emerald-600 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- コントロールパネル（領域タブ・出題モード・検索・要復習フィルタ） -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4">
+      <!-- 領域フィルタタブ -->
+      <div
+        id="domainTabs"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+        role="tablist"
+        aria-label="検査領域フィルタ"
+      >
+        <!-- JSで描画 -->
+      </div>
+
+      <!-- 出題モード・検索・要復習トグル -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <!-- 検索入力 -->
+        <div class="sm:col-span-5 relative">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="検査名・略称・適応年齢で検索..."
+            class="w-full rounded-2xl border border-slate-200 bg-white pl-9 pr-4 py-2.5 text-sm text-ink placeholder:text-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition"
+          />
+          <svg
+            class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+
+        <!-- 出題モード切替 -->
+        <div class="sm:col-span-4 flex rounded-2xl bg-slate-200/70 p-1">
+          <button
+            type="button"
+            id="modeStandardBtn"
+            class="flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold bg-white text-ink shadow-sm transition"
+          >
+            通常（検査名→解答）
+          </button>
+          <button
+            type="button"
+            id="modeAgeQuizBtn"
+            class="flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold text-muted hover:text-ink transition"
+          >
+            適応年齢ドリル
+          </button>
+        </div>
+
+        <!-- 要復習のみフィルタ -->
+        <div class="sm:col-span-3 flex justify-end">
+          <button
+            type="button"
+            id="reviewOnlyBtn"
+            aria-pressed="false"
+            class="w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink hover:bg-slate-50 transition"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>要復習のみ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 通知メッセージボックス（alert代替） -->
+      <div
+        id="statusBanner"
+        class="hidden rounded-2xl bg-accentSoft border border-accent/20 px-4 py-2.5 text-xs font-medium text-accent flex items-center justify-between"
+        role="status"
+      >
+        <span id="statusBannerText"></span>
+        <button type="button" id="closeBannerBtn" class="text-accent/70 hover:text-accent font-bold ml-3">
+          ✕
+        </button>
+      </div>
+
+      <!-- カード表示エリア -->
+      <div id="cardStage" class="space-y-4">
+        <!-- カウンタ＆現在ステータス -->
+        <div class="flex items-center justify-between text-xs text-muted px-1">
+          <div>
+            カード <span id="currentIndexLabel" class="font-bold text-ink">1</span> /
+            <span id="filteredTotalLabel" class="font-bold text-ink">33</span>
+          </div>
+          <div id="cardStatusBadge" class="font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
+            未学習
+          </div>
+        </div>
+
+        <!-- 3D反転フラッシュカード -->
+        <div
+          id="flashcardWrapper"
+          class="perspective-1200 w-full cursor-pointer select-none"
+          role="button"
+          tabindex="0"
+          aria-label="タップまたはSpaceキーでカードを反転"
+        >
+          <div id="flashcardInner" class="preserve-3d relative w-full min-h-[340px] sm:min-h-[370px]">
+            <!-- カード表面 -->
+            <div
+              class="backface-hidden w-full min-h-[340px] sm:min-h-[370px] rounded-3xl bg-white border border-slate-200/90 shadow-md p-6 sm:p-8 flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  id="frontDomainBadge"
+                  class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold"
+                >
+                  全体発達検査
+                </span>
+                <span id="frontModeHint" class="text-[11px] font-medium text-muted">
+                  タップで適応年齢・概要を表示
+                </span>
+              </div>
+
+              <div class="my-auto py-6 text-center space-y-3">
+                <p id="frontSubLabel" class="text-xs font-semibold tracking-wider uppercase text-accent">
+                  検査名を確認して適応年齢・概要を思い出す
+                </p>
+                <h2
+                  id="frontMainText"
+                  class="text-2xl sm:text-3xl font-bold text-ink leading-snug break-words"
+                >
+                  新版K式発達検査 2020
+                </h2>
+                <div id="frontHintBox" class="hidden max-w-md mx-auto pt-2">
+                  <span class="inline-block rounded-xl bg-slate-100 px-3 py-1.5 text-xs text-muted">
+                    ヒント：<span id="frontHintText"></span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-muted pt-3 border-t border-slate-100">
+                <span>← 前へ / 次へ →</span>
+                <span class="font-medium text-accent">Space / タップで反転</span>
+              </div>
+            </div>
+
+            <!-- カード裏面 -->
+            <div
+              class="backface-hidden rotate-y-180 absolute inset-0 w-full min-h-[340px] sm:min-h-[370px] rounded-3xl bg-white border-2 border-accent/30 shadow-lg p-5 sm:p-7 flex flex-col justify-between overflow-y-auto"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span
+                    id="backDomainBadge"
+                    class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold"
+                  >
+                    全体発達検査
+                  </span>
+                  <button
+                    type="button"
+                    id="flipBackBtn"
+                    class="text-xs font-semibold text-accent hover:underline"
+                  >
+                    表面に戻す
+                  </button>
+                </div>
+
+                <h3 id="backTestTitle" class="text-lg sm:text-xl font-bold text-ink mb-3">
+                  新版K式発達検査 2020
+                </h3>
+
+                <!-- 適応年齢の強調ボックス -->
+                <div class="rounded-2xl bg-accentSoft border border-accent/20 p-3.5 sm:p-4 mb-3.5">
+                  <div class="text-[11px] font-bold tracking-wider text-accent uppercase mb-1">
+                    適応年齢
+                  </div>
+                  <p id="backAgeText" class="text-base sm:text-lg font-bold text-ink leading-snug">
+                    0歳〜成人
+                  </p>
+                </div>
+
+                <!-- 概要・ポイント -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5 sm:p-4">
+                  <div class="text-[11px] font-bold tracking-wider text-muted uppercase mb-1.5">
+                    概要・国試ポイント
+                  </div>
+                  <p id="backSummaryText" class="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">
+                    姿勢・運動／認知・適応／言語・社会の3領域の発達レベルを評価、各領域と全体の発達指数を判定
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-muted">
+                <span>下のボタンまたは数字キー [1〜4] で自己評価</span>
+                <span id="backCardNumber">#1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自己評価ボタン（習得 / 要復習 / もう一回） -->
+        <div class="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-muted mb-2.5 text-center sm:text-left">
+            理解度・定着度の記録（キー [1]〜[4] でも記録可能）
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              id="rateMasteredBtn"
+              class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs sm:text-sm font-semibold shadow-sm active:scale-[0.98] transition"
+            >
+              習得済み [1]
+            </button>
+            <button
+              type="button"
+              id="rateReviewBtn"
+              class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white py-2.5 px-3 text-xs sm:text-sm font-semibold shadow-sm active:scale-[0.98] transition"
+            >
+              要復習 [2]
+            </button>
+            <button
+              type="button"
+              id="rateUnseenBtn"
+              class="rounded-xl bg-slate-100 hover:bg-slate-200 text-ink py-2.5 px-3 text-xs sm:text-sm font-semibold active:scale-[0.98] transition"
+            >
+              未学習に戻す [3]
+            </button>
+            <button
+              type="button"
+              id="flipActionBtn"
+              class="rounded-xl border border-accent text-accent hover:bg-accentSoft py-2.5 px-3 text-xs sm:text-sm font-semibold active:scale-[0.98] transition"
+            >
+              カード反転 [4]
+            </button>
+          </div>
+        </div>
+
+        <!-- 前後ナビゲーション -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            id="prevCardBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-ink hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            <span>← 前のカード</span>
+          </button>
+
+          <button
+            type="button"
+            id="nextCardBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            <span>次のカード →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 該当カードなし表示 -->
+      <div
+        id="emptyState"
+        class="hidden rounded-3xl bg-white border border-slate-200 p-8 text-center space-y-3"
+      >
+        <p class="text-base font-bold text-ink">条件に一致するカードがありません</p>
+        <p class="text-xs text-muted">
+          検索キーワードや「要復習のみ」フィルタ、または選択中の領域を変更してみてください。
+        </p>
+        <button
+          type="button"
+          id="clearFiltersBtn"
+          class="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0b4756] transition"
+        >
+          フィルタをリセット
+        </button>
+      </div>
+    </main>
+
+    <!-- フッター（ショートカット案内） -->
+    <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 text-[11px] text-muted flex flex-wrap items-center justify-between gap-2">
+      <span>操作ヒント：スワイプ / ← → で移動、タップ / Space で反転、1〜3 で評価</span>
+      <span>言語聴覚士 国家試験対策学習ツール</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. データ定義（5領域・全33枚のフラッシュカード）
+    // =========================================================================
+    const PASSCODE = '2023';
+    const STORAGE_AUTH_KEY = 'st_dev_psy_unlocked_v1';
+    const STORAGE_PROGRESS_KEY = 'st_dev_psy_progress_v1';
+
+    const DOMAINS = [
+      { id: 'all', label: 'すべて（全33カード）', shortLabel: 'すべて', badgeClass: 'bg-slate-800 text-white' },
+      { id: 'overall', label: '1. 全体発達検査', shortLabel: '全体発達', badgeClass: 'bg-teal-100 text-teal-800' },
+      { id: 'intelligence', label: '2. 知能検査', shortLabel: '知能検査', badgeClass: 'bg-sky-100 text-sky-800' },
+      { id: 'language', label: '3. 言語発達検査', shortLabel: '言語発達', badgeClass: 'bg-indigo-100 text-indigo-800' },
+      { id: 'learning', label: '4. 学習認知検査', shortLabel: '学習認知', badgeClass: 'bg-amber-100 text-amber-800' },
+      { id: 'other', label: '5. その他の心理検査', shortLabel: 'その他心理', badgeClass: 'bg-rose-100 text-rose-800' },
+    ];
+
+    const CARDS = [
+      // 1. 全体発達検査
+      {
+        id: 'ov-1',
+        domain: 'overall',
+        testName: '新版K式発達検査 2020',
+        age: '0歳〜成人',
+        summary: '姿勢・運動／認知・適応／言語・社会の3領域の発達レベルを評価、各領域と全体の発達指数を判定',
+        quizHint: '姿勢・運動／認知・適応／言語・社会の3領域・DQを算出',
+      },
+      {
+        id: 'ov-2',
+        domain: 'overall',
+        testName: 'KIDS 乳幼児発達スケール',
+        age: '0歳1カ月〜6歳11カ月',
+        summary: '運動・操作・言語理解・表出言語・概念・対成人社会性・対子ども社会性・しつけ・食事の9領域の発達年齢と全体発達年齢を算出（A: 0歳1カ月〜0歳11カ月児用、B: 1歳0カ月〜2歳11カ月児用、C: 3歳0カ月〜6歳11カ月児用、T: 発達遅滞児向）',
+        quizHint: '9領域の発達年齢を算出、A・B・C・Tのタイプ別冊子',
+      },
+      {
+        id: 'ov-3',
+        domain: 'overall',
+        testName: '乳幼児精神発達診断法（津守・稲毛式）',
+        age: '0〜7歳',
+        summary: '質問紙、0〜1歳、1〜3歳、3〜7歳の3冊子からなる。発達プロフィールから発達水準を判定',
+        quizHint: '0〜1歳・1〜3歳・3〜7歳の3冊子、発達プロフィール',
+      },
+      {
+        id: 'ov-4',
+        domain: 'overall',
+        testName: '遠城寺式乳幼児分析的発達検査法',
+        age: '0〜4歳8カ月',
+        summary: '運動（移動運動・手の運動）、社会性（基本的習慣・対人関係）、言語（発語・言語理解）の3分野6領域から評価。発達プロフィールで発達レベルを示し発達指数を算出',
+        quizHint: '運動・社会性・言語の3分野6領域、発達プロフィール',
+      },
+      {
+        id: 'ov-5',
+        domain: 'overall',
+        testName: 'DENVER Ⅱ',
+        age: '0〜6歳',
+        summary: '個人-社会、微細運動-適応、言語、粗大運動の4領域からなる',
+        quizHint: '個人-社会、微細運動-適応、言語、粗大運動の4領域',
+      },
+
+      // 2. 知能検査
+      {
+        id: 'in-1',
+        domain: 'intelligence',
+        testName: '田中ビネー知能検査Ⅴ',
+        age: '2歳〜成人',
+        summary: '2〜13歳まではIQと精神年齢（MA）を算出、14歳以上では偏差IQ（DIQ）＝（MA/CA）×100。偏差IQ：同年齢集団内でのその人の位置を表したもの',
+        quizHint: '2〜13歳はMA・IQ、14歳以上はDIQを算出',
+      },
+      {
+        id: 'in-2',
+        domain: 'intelligence',
+        testName: 'WPPSI-Ⅲ',
+        age: '2歳6カ月〜7歳3カ月',
+        summary: '2歳6カ月〜3歳11カ月：全検査IQ（FSIQ）、言語理解指標（VCI）、知覚推理指標（PRI）、語彙総合得点（GLC）を算出。4歳0カ月〜7歳3カ月：FSIQ、VCI、PRI、処理速度指標（PSI）、GLCを算出',
+        quizHint: '幼児期向けウェクスラー式知能検査（FSIQ・VCI・PRIなど）',
+      },
+      {
+        id: 'in-3',
+        domain: 'intelligence',
+        testName: 'WISC-Ⅴ',
+        age: '5歳0カ月〜16歳11カ月',
+        summary: '全検査IQ（FSIQ）、主要指標、補助指標の3つの指標レベルを算出。主要指標：VCI、視空間指標（VSI）、流動性推理指標（FRI）、ワーキングメモリー指標（WMI）、処理速度指標（PSI）（※WISC-ⅣのPRIがなくなりVSIとFRIに置き換え）',
+        quizHint: '学齢期〜青年期向け、VSIとFRIに再編された5主要指標',
+      },
+      {
+        id: 'in-4',
+        domain: 'intelligence',
+        testName: 'WAIS-Ⅳ',
+        age: '16歳0カ月〜90歳11カ月',
+        summary: '全検査IQ（FSIQ）、VCI、PRI、WMI、PSIの5つの合成得点を算出',
+        quizHint: '成人〜高齢者向けウェクスラー式（FSIQ・VCI・PRI・WMI・PSI）',
+      },
+      {
+        id: 'in-5',
+        domain: 'intelligence',
+        testName: 'DAM グッドイナフ人物画知能検査',
+        age: '3歳〜8歳6カ月',
+        summary: '言語を用いない検査。人物画を描く作業式知能検査',
+        quizHint: '非言語・人物画を描く作業式知能検査',
+      },
+      {
+        id: 'in-6',
+        domain: 'intelligence',
+        testName: 'レーヴン色彩マトリックス検査（RCPM）',
+        age: '45歳以上',
+        summary: '言語を介さずに視覚的な推理能力（知的能力）を測定できる。本来は失語症や認知症の検査だが、小児のスクリーニング検査として適している',
+        quizHint: '視覚的推理能力、失語症・認知症や小児スクリーニングにも活用',
+      },
+
+      // 3. 言語発達検査
+      {
+        id: 'la-1',
+        domain: 'language',
+        testName: '絵画語彙発達検査（PVT-R）',
+        age: '3歳0カ月〜12歳3カ月',
+        summary: '語彙の理解力（語彙行動力）を評価。名詞、動詞が用いられており、助詞などの機能語はない。4枚の絵から指示された語彙の絵を選択する',
+        quizHint: '4枚の絵から選択、名詞・動詞中心で機能語なし',
+      },
+      {
+        id: 'la-2',
+        domain: 'language',
+        testName: '国リハ式〈S-S 法〉言語発達遅滞検査',
+        age: '1歳前後〜小学校就学前後',
+        summary: '言語行動の3側面（記号形式－指示内容関係、基礎的プロセス、コミュニケーション態度）から捉える。語彙や語連鎖、統語方略、短文の受信、および発信課題から現在の水準を捉える（記号形式－指定内容の段階：事物・事態の理解困難→事物の基礎概念→事物の記号→語連鎖・要素→統語方略）',
+        quizHint: '言語行動の3側面と記号形式－指示内容の段階評価',
+      },
+      {
+        id: 'la-3',
+        domain: 'language',
+        testName: '言語コミュニケーション発達スケール改訂版（LC-R）',
+        age: '0〜6歳11カ月',
+        summary: '言語発達の段階は①ことば芽生え期、②一語文期、③語連鎖移行期（前・後期）、④語操作期、⑤発展期に分類される。LC年齢・LC指数を算出。学童版がLCSA',
+        quizHint: 'ことば芽生え期〜発展期の5段階、LC年齢・LC指数',
+      },
+      {
+        id: 'la-4',
+        domain: 'language',
+        testName: '学童版言語・コミュニケーション発達スケール（LCSA）',
+        age: '6歳〜10歳11カ月',
+        summary: '文や文章の聴覚的理解、発話表現、語彙や定型句の知識、柔軟性、リテラシーの5課題からLCSA指数とリテラシー指数を算出',
+        quizHint: 'LC-Rの学童版、5課題からLCSA指数とリテラシー指数を算出',
+      },
+      {
+        id: 'la-5',
+        domain: 'language',
+        testName: '質問－応答関係検査',
+        age: '2歳〜小学校就学前',
+        summary: '日常的質問、なぞなぞ、仮定、類概念、語義説明、理由、説明、系列絵、物語の説明、文章の聴理解の10課題',
+        quizHint: '日常的質問・なぞなぞ・仮定・類概念など10課題',
+      },
+      {
+        id: 'la-6',
+        domain: 'language',
+        testName: '日本語マッカーサー乳幼児言語発達質問紙',
+        age: '乳児期〜幼児期',
+        summary: '前言語コミュニケーション行動、語彙、文法の発達を評価する。8〜18カ月児用の「語と身振り」版と、16〜36カ月児用の「語と文法」の2つがある',
+        quizHint: '「語と身振り」版と「語と文法」版の質問紙',
+      },
+      {
+        id: 'la-7',
+        domain: 'language',
+        testName: 'J.COSS 日本語理解テスト',
+        age: '3歳〜高齢者',
+        summary: '20の文法項目。問題文を読み（幼児なら読んでもらい）その文に合う絵を4つのうちから1つ選ぶ',
+        quizHint: '20の文法項目、4枚の絵から選択する文理解テスト',
+      },
+      {
+        id: 'la-8',
+        domain: 'language',
+        testName: '標準抽象語理解力検査（SCTAW）',
+        age: '小学1年〜70歳代',
+        summary: '抽象語を用いて軽度の言語理解障害を検出。語彙を聴覚的・視覚的に提示、読解による抽象語の理解力を測定',
+        quizHint: '抽象語による軽度言語理解障害の検出・読解理解力',
+      },
+
+      // 4. 学習認知検査
+      {
+        id: 'le-1',
+        domain: 'learning',
+        testName: '日本版 KABC-Ⅱ',
+        age: '2歳6カ月〜18歳11カ月',
+        summary: '認知尺度（継次尺度、同時尺度、計画尺度、学習尺度）と習得尺度（語彙尺度、読み尺度、書き尺度、算数尺度）の両面から評価。カウフマンモデルとCHCモデルから解釈',
+        quizHint: '認知尺度4尺度＋習得尺度4尺度、カウフマン＆CHCモデル',
+      },
+      {
+        id: 'le-2',
+        domain: 'learning',
+        testName: 'DN-CAS 認知評価システム',
+        age: '5歳0カ月〜17歳11カ月',
+        summary: 'ダスのPASSモデルを理論的基礎とする。同時処理、継次処理、注意、プランニングの4要素。学習障害、ADHD、高機能自閉症などの子どもたちの認知的偏りを捉えられる',
+        quizHint: 'PASSモデル（プランニング・注意・同時処理・継次処理）',
+      },
+      {
+        id: 'le-3',
+        domain: 'learning',
+        testName: 'フロスティッグ視知覚発達検査（DTVP）',
+        age: '4歳0カ月〜7歳11カ月',
+        summary: '視知覚技能を、視覚と運動の協応、図形と素地、形の恒常性、空間における位置、空間関係の5領域から評価',
+        quizHint: '視知覚技能の5領域（視覚と運動の協応・図形と素地など）',
+      },
+      {
+        id: 'le-4',
+        domain: 'learning',
+        testName: '改訂版標準読み書きスクリーニング検査（STRAW-R）',
+        age: '小学1年〜高校3年',
+        summary: '音読の流暢性（速読）、音読と書取の正確性（漢字単語の音読とひらがな・カタカナの1文字および単語の音読と書取）、RAN、計算の4つの能力を測定。漢字自読年齢が算出できる',
+        quizHint: '音読流暢性・正確性・RAN・計算、漢字自読年齢を算出',
+      },
+      {
+        id: 'le-5',
+        domain: 'learning',
+        testName: 'RAN 課題',
+        age: '※画像上の適応年齢記載なし（読み書きの基礎的指標として出題）',
+        summary: '呼称速度検査。読み書きのための基礎的な能力（自動喚起の速度、正確さなど）を評価する。読み書き障害の音韻想起を測定する課題',
+        quizHint: '呼称速度検査・自動喚起の速度と正確さ・音韻想起',
+      },
+      {
+        id: 'le-6',
+        domain: 'learning',
+        testName: '小中学生の読み書きの理解（URAWSS Ⅱ）',
+        age: '小学〜中学生',
+        summary: '読み書き速度を評価する。読み書きが苦手な子どもたちの理解と支援技術などを活用した支援を行うために作成された',
+        quizHint: '小中学生の読み書き速度評価・支援技術活用',
+      },
+      {
+        id: 'le-7',
+        domain: 'learning',
+        testName: '全国標準読書力診断検査（Reading-Test）',
+        age: '小学1年〜中学3年',
+        summary: '読字力、語彙力、文法力、読解を評価。加えて、読書についてのアンケートが含まれる',
+        quizHint: '読字力・語彙力・文法力・読解＋読書アンケート',
+      },
+      {
+        id: 'le-8',
+        domain: 'learning',
+        testName: '包括的領域別読み能力検査（CARD）',
+        age: '小学1年〜小学6年',
+        summary: '文字・音韻レベル、文法レベル、語彙の3側面から評価。その他検査としてReyの複雑図形テスト（ROCFT）、WAVESが出題される',
+        quizHint: '文字・音韻、文法、語彙の3側面から読み能力を評価',
+      },
+
+      // 5. その他の心理検査（コミュニケーション検査・その他の心理検査）
+      {
+        id: 'ot-1',
+        domain: 'other',
+        testName: 'M-CHAT',
+        age: '16カ月〜30カ月',
+        summary: 'バロン・コーエンらが開発した乳幼児のための自閉症チェックリスト（CHAT）に修正を加えたもの。23の質問項目。コミュニケーションに関する項目が多く含まれる',
+        quizHint: '乳幼児自閉症チェックリスト（CHAT）改訂・23項目',
+      },
+      {
+        id: 'ot-2',
+        domain: 'other',
+        testName: '小児自閉症評定尺度 第2版（CARS2 日本語版）',
+        age: '2歳以上〜',
+        summary: '自閉スペクトラム症の診断評価とその重症度が測定できる。行動観察と保護者からの情報を総合して判断する',
+        quizHint: 'ASDの診断評価と重症度・行動観察と保護者情報',
+      },
+      {
+        id: 'ot-3',
+        domain: 'other',
+        testName: 'PEP-3',
+        age: '1歳程度〜7歳程度',
+        summary: '自閉スペクトラム症の評価',
+        quizHint: '自閉スペクトラム症（ASD）の評価検査',
+      },
+      {
+        id: 'ot-4',
+        domain: 'other',
+        testName: 'FOSCOM（対人コミュニケーション行動観察フォーマット）',
+        age: '主に就学前の発達障害のある幼児、または、そのリスクのある幼児',
+        summary: 'S-S法などの言語発達検査の評価と並行して実施することを想定。3つの下位領域（A：対人コミュニケーション行動の相互性とプロセス、B：他者への注目・距離・表情変化、C：特徴的なコミュニケーション行動）と31の下位項目より構成',
+        quizHint: 'S-S法等と並行実施・3下位領域と31下位項目',
+      },
+      {
+        id: 'ot-5',
+        domain: 'other',
+        testName: 'TOM 心の理論課題検査',
+        age: '3〜7歳',
+        summary: 'げた箱課題、表情の理解課題、はさみ課題、ウサギのクレヨン課題、語彙課題の5課題',
+        quizHint: 'げた箱・表情理解・はさみ・ウサギのクレヨン・語彙の5課題',
+      },
+      {
+        id: 'ot-6',
+        domain: 'other',
+        testName: 'CCC-2 子どものコミュニケーション・チェックリスト',
+        age: '3〜15歳',
+        summary: '行動観察に基づき保護者や教師が回答する。語用的側面を評価する。自閉症の子どものコミュニケーションの特性を捉えることに適している（※その他検査としてPARS-TRが出題される）',
+        quizHint: '保護者・教師が回答、語用的側面を評価',
+      },
+    ];
+
+    // =========================================================================
+    // 2. アプリケーション状態とDOM要素参照
+    // =========================================================================
+    const state = {
+      unlocked: false,
+      activeDomain: 'all',
+      reviewOnly: false,
+      searchQuery: '',
+      mode: 'standard', // 'standard' | 'ageQuiz'
+      currentIndex: 0,
+      isFlipped: false,
+      cardOrder: CARDS.map((c) => c.id),
+      progress: {}, // { [cardId]: 'mastered' | 'review' }
+    };
+
+    const dom = {
+      lockScreen: document.getElementById('lockScreen'),
+      unlockForm: document.getElementById('unlockForm'),
+      passcodeInput: document.getElementById('passcodeInput'),
+      togglePassBtn: document.getElementById('togglePassBtn'),
+      passError: document.getElementById('passError'),
+      appContainer: document.getElementById('appContainer'),
+      lockBtn: document.getElementById('lockBtn'),
+      shuffleBtn: document.getElementById('shuffleBtn'),
+      resetProgressBtn: document.getElementById('resetProgressBtn'),
+      masteredCount: document.getElementById('masteredCount'),
+      reviewCount: document.getElementById('reviewCount'),
+      totalCardsCount: document.getElementById('totalCardsCount'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      domainTabs: document.getElementById('domainTabs'),
+      searchInput: document.getElementById('searchInput'),
+      modeStandardBtn: document.getElementById('modeStandardBtn'),
+      modeAgeQuizBtn: document.getElementById('modeAgeQuizBtn'),
+      reviewOnlyBtn: document.getElementById('reviewOnlyBtn'),
+      statusBanner: document.getElementById('statusBanner'),
+      statusBannerText: document.getElementById('statusBannerText'),
+      closeBannerBtn: document.getElementById('closeBannerBtn'),
+      cardStage: document.getElementById('cardStage'),
+      emptyState: document.getElementById('emptyState'),
+      clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+      currentIndexLabel: document.getElementById('currentIndexLabel'),
+      filteredTotalLabel: document.getElementById('filteredTotalLabel'),
+      cardStatusBadge: document.getElementById('cardStatusBadge'),
+      flashcardWrapper: document.getElementById('flashcardWrapper'),
+      flashcardInner: document.getElementById('flashcardInner'),
+      frontDomainBadge: document.getElementById('frontDomainBadge'),
+      frontModeHint: document.getElementById('frontModeHint'),
+      frontSubLabel: document.getElementById('frontSubLabel'),
+      frontMainText: document.getElementById('frontMainText'),
+      frontHintBox: document.getElementById('frontHintBox'),
+      frontHintText: document.getElementById('frontHintText'),
+      backDomainBadge: document.getElementById('backDomainBadge'),
+      backTestTitle: document.getElementById('backTestTitle'),
+      backAgeText: document.getElementById('backAgeText'),
+      backSummaryText: document.getElementById('backSummaryText'),
+      backCardNumber: document.getElementById('backCardNumber'),
+      flipBackBtn: document.getElementById('flipBackBtn'),
+      rateMasteredBtn: document.getElementById('rateMasteredBtn'),
+      rateReviewBtn: document.getElementById('rateReviewBtn'),
+      rateUnseenBtn: document.getElementById('rateUnseenBtn'),
+      flipActionBtn: document.getElementById('flipActionBtn'),
+      prevCardBtn: document.getElementById('prevCardBtn'),
+      nextCardBtn: document.getElementById('nextCardBtn'),
+    };
+
+    // =========================================================================
+    // 3. ストレージ・ユーティリティ関数
+    // =========================================================================
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROGRESS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.progress = parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('進捗データの読み込みに失敗しました:', err);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(state.progress));
+      } catch (err) {
+        console.warn('進捗データの保存に失敗しました:', err);
+      }
+    }
+
+    function showBanner(message) {
+      dom.statusBannerText.textContent = message;
+      dom.statusBanner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      dom.statusBanner.classList.add('hidden');
+    }
+
+    function getDomainMeta(domainId) {
+      return DOMAINS.find((d) => d.id === domainId) || DOMAINS[0];
+    }
+
+    // =========================================================================
+    // 4. パスコードロック制御
+    // =========================================================================
+    function setUnlocked(isUnlocked) {
+      state.unlocked = isUnlocked;
+      try {
+        if (isUnlocked) {
+          sessionStorage.setItem(STORAGE_AUTH_KEY, '1');
+        } else {
+          sessionStorage.removeItem(STORAGE_AUTH_KEY);
+        }
+      } catch (_) {
+        // ストレージ制限環境でも動作を継続
+      }
+
+      if (isUnlocked) {
+        dom.lockScreen.classList.add('hidden');
+        dom.appContainer.classList.remove('hidden');
+        dom.passError.classList.add('hidden');
+        dom.passcodeInput.value = '';
+        renderAll();
+      } else {
+        dom.appContainer.classList.add('hidden');
+        dom.lockScreen.classList.remove('hidden');
+        dom.passcodeInput.type = 'password';
+        dom.passcodeInput.value = '';
+        dom.passError.classList.add('hidden');
+        setTimeout(() => dom.passcodeInput.focus(), 50);
+      }
+    }
+
+    function initLockScreen() {
+      let alreadyUnlocked = false;
+      try {
+        alreadyUnlocked = sessionStorage.getItem(STORAGE_AUTH_KEY) === '1';
+      } catch (_) {
+        alreadyUnlocked = false;
+      }
+
+      setUnlocked(alreadyUnlocked);
+
+      dom.togglePassBtn.addEventListener('click', () => {
+        const isPw = dom.passcodeInput.type === 'password';
+        dom.passcodeInput.type = isPw ? 'text' : 'password';
+        dom.passcodeInput.focus();
+      });
+
+      dom.unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = dom.passcodeInput.value.trim();
+        if (entered === PASSCODE) {
+          setUnlocked(true);
+        } else {
+          dom.passError.classList.remove('hidden');
+          dom.passcodeInput.focus();
+          dom.passcodeInput.select();
+        }
+      });
+
+      dom.lockBtn.addEventListener('click', () => {
+        setUnlocked(false);
+      });
+    }
+
+    // =========================================================================
+    // 5. フィルタリング・並び替え・進捗集計
+    // =========================================================================
+    function getFilteredCards() {
+      const cardMap = new Map(CARDS.map((c) => [c.id, c]));
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return state.cardOrder
+        .map((id) => cardMap.get(id))
+        .filter((card) => {
+          if (!card) return false;
+          if (state.activeDomain !== 'all' && card.domain !== state.activeDomain) {
+            return false;
+          }
+          if (state.reviewOnly && state.progress[card.id] !== 'review') {
+            return false;
+          }
+          if (q) {
+            const haystack = `${card.testName} ${card.age} ${card.summary}`.toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+    }
+
+    function updateProgressSummary() {
+      const total = CARDS.length;
+      let mastered = 0;
+      let review = 0;
+
+      for (const card of CARDS) {
+        const st = state.progress[card.id];
+        if (st === 'mastered') mastered += 1;
+        else if (st === 'review') review += 1;
+      }
+
+      const pct = Math.round((mastered / total) * 100);
+      dom.masteredCount.textContent = String(mastered);
+      dom.reviewCount.textContent = String(review);
+      dom.totalCardsCount.textContent = String(total);
+      dom.progressBarFill.style.width = `${pct}%`;
+    }
+
+    function shuffleOrder() {
+      const arr = [...state.cardOrder];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.cardOrder = arr;
+      state.currentIndex = 0;
+      setFlipped(false);
+      renderCardStage();
+      showBanner('カードをシャッフルしました。');
+    }
+
+    function resetProgress() {
+      state.progress = {};
+      saveProgress();
+      updateProgressSummary();
+      renderCardStage();
+      showBanner('学習進捗をリセットしました。');
+    }
+
+    // =========================================================================
+    // 6. UI描画
+    // =========================================================================
+    function renderDomainTabs() {
+      dom.domainTabs.innerHTML = '';
+      DOMAINS.forEach((domain) => {
+        const isActive = state.activeDomain === domain.id;
+        const count =
+          domain.id === 'all'
+            ? CARDS.length
+            : CARDS.filter((c) => c.domain === domain.id).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = isActive
+          ? 'shrink-0 rounded-2xl bg-accent text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition'
+          : 'shrink-0 rounded-2xl bg-white border border-slate-200/80 text-ink hover:bg-slate-50 px-3.5 py-2 text-xs font-medium transition';
+        btn.textContent = domain.id === 'all' ? domain.label : `${domain.shortLabel} (${count})`;
+
+        btn.addEventListener('click', () => {
+          state.activeDomain = domain.id;
+          state.currentIndex = 0;
+          setFlipped(false);
+          renderDomainTabs();
+          renderCardStage();
+        });
+
+        dom.domainTabs.appendChild(btn);
+      });
+    }
+
+    function setFlipped(flipped) {
+      state.isFlipped = flipped;
+      if (flipped) {
+        dom.flashcardInner.classList.add('rotate-y-180');
+      } else {
+        dom.flashcardInner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function updateModeButtons() {
+      if (state.mode === 'standard') {
+        dom.modeStandardBtn.className =
+          'flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold bg-white text-ink shadow-sm transition';
+        dom.modeAgeQuizBtn.className =
+          'flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold text-muted hover:text-ink transition';
+      } else {
+        dom.modeAgeQuizBtn.className =
+          'flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold bg-white text-ink shadow-sm transition';
+        dom.modeStandardBtn.className =
+          'flex-1 rounded-xl py-2 px-2.5 text-xs font-semibold text-muted hover:text-ink transition';
+      }
+    }
+
+    function updateReviewOnlyButton() {
+      dom.reviewOnlyBtn.setAttribute('aria-pressed', String(state.reviewOnly));
+      if (state.reviewOnly) {
+        dom.reviewOnlyBtn.className =
+          'w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border border-amber-400 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900 transition';
+      } else {
+        dom.reviewOnlyBtn.className =
+          'w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink hover:bg-slate-50 transition';
+      }
+    }
+
+    function renderCardStage() {
+      const filtered = getFilteredCards();
+
+      if (filtered.length === 0) {
+        dom.cardStage.classList.add('hidden');
+        dom.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      dom.emptyState.classList.add('hidden');
+      dom.cardStage.classList.remove('hidden');
+
+      if (state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+      if (state.currentIndex < 0) {
+        state.currentIndex = filtered.length - 1;
+      }
+
+      const card = filtered[state.currentIndex];
+      const domainMeta = getDomainMeta(card.domain);
+      const status = state.progress[card.id] || 'unseen';
+
+      dom.currentIndexLabel.textContent = String(state.currentIndex + 1);
+      dom.filteredTotalLabel.textContent = String(filtered.length);
+
+      // ステータスバッジ
+      if (status === 'mastered') {
+        dom.cardStatusBadge.textContent = '習得済み';
+        dom.cardStatusBadge.className =
+          'font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else if (status === 'review') {
+        dom.cardStatusBadge.textContent = '要復習';
+        dom.cardStatusBadge.className =
+          'font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        dom.cardStatusBadge.textContent = '未学習';
+        dom.cardStatusBadge.className =
+          'font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600';
+      }
+
+      // 領域バッジ
+      dom.frontDomainBadge.textContent = domainMeta.label;
+      dom.frontDomainBadge.className = `inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${domainMeta.badgeClass}`;
+      dom.backDomainBadge.textContent = domainMeta.label;
+      dom.backDomainBadge.className = `inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${domainMeta.badgeClass}`;
+
+      // 表面表示（通常モード vs 適応年齢ドリルモード）
+      if (state.mode === 'standard') {
+        dom.frontSubLabel.textContent = '検査名から適応年齢・概要を思い出す';
+        dom.frontMainText.textContent = card.testName;
+        dom.frontModeHint.textContent = 'タップで適応年齢・概要を表示';
+        dom.frontHintBox.classList.add('hidden');
+      } else {
+        dom.frontSubLabel.textContent = '適応年齢ドリル：該当する検査名を答える';
+        dom.frontMainText.textContent = card.age;
+        dom.frontModeHint.textContent = 'タップで検査名・概要を確認';
+        dom.frontHintText.textContent = card.quizHint;
+        dom.frontHintBox.classList.remove('hidden');
+      }
+
+      // 裏面表示
+      dom.backTestTitle.textContent = card.testName;
+      dom.backAgeText.textContent = card.age;
+      dom.backSummaryText.textContent = card.summary;
+      dom.backCardNumber.textContent = `全${CARDS.length}問中 #${state.currentIndex + 1}`;
+
+      // 前後ボタン制御
+      dom.prevCardBtn.disabled = filtered.length <= 1;
+      dom.nextCardBtn.disabled = filtered.length <= 1;
+    }
+
+    function renderAll() {
+      updateProgressSummary();
+      renderDomainTabs();
+      updateModeButtons();
+      updateReviewOnlyButton();
+      renderCardStage();
+    }
+
+    // =========================================================================
+    // 7. ナビゲーション・評価・キーボード・スワイプ操作
+    // =========================================================================
+    function goNextCard() {
+      const filtered = getFilteredCards();
+      if (filtered.length === 0) return;
+      state.currentIndex = (state.currentIndex + 1) % filtered.length;
+      setFlipped(false);
+      renderCardStage();
+    }
+
+    function goPrevCard() {
+      const filtered = getFilteredCards();
+      if (filtered.length === 0) return;
+      state.currentIndex = (state.currentIndex - 1 + filtered.length) % filtered.length;
+      setFlipped(false);
+      renderCardStage();
+    }
+
+    function rateCurrentCard(rating) {
+      const filtered = getFilteredCards();
+      if (filtered.length === 0) return;
+      const card = filtered[state.currentIndex];
+
+      if (rating === 'unseen') {
+        delete state.progress[card.id];
+      } else {
+        state.progress[card.id] = rating;
+      }
+
+      saveProgress();
+      updateProgressSummary();
+
+      if (rating === 'mastered' || rating === 'review') {
+        goNextCard();
+      } else {
+        renderCardStage();
+      }
+    }
+
+    function bindEvents() {
+      // カード反転
+      dom.flashcardWrapper.addEventListener('click', (e) => {
+        if (e.target.closest('#flipBackBtn')) return;
+        setFlipped(!state.isFlipped);
+      });
+
+      dom.flipBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFlipped(false);
+      });
+
+      dom.flipActionBtn.addEventListener('click', () => {
+        setFlipped(!state.isFlipped);
+      });
+
+      // 前後移動
+      dom.nextCardBtn.addEventListener('click', goNextCard);
+      dom.prevCardBtn.addEventListener('click', goPrevCard);
+
+      // 自己評価
+      dom.rateMasteredBtn.addEventListener('click', () => rateCurrentCard('mastered'));
+      dom.rateReviewBtn.addEventListener('click', () => rateCurrentCard('review'));
+      dom.rateUnseenBtn.addEventListener('click', () => rateCurrentCard('unseen'));
+
+      // シャッフル＆リセット
+      dom.shuffleBtn.addEventListener('click', shuffleOrder);
+      dom.resetProgressBtn.addEventListener('click', resetProgress);
+
+      // 出題モード切替
+      dom.modeStandardBtn.addEventListener('click', () => {
+        state.mode = 'standard';
+        setFlipped(false);
+        updateModeButtons();
+        renderCardStage();
+      });
+
+      dom.modeAgeQuizBtn.addEventListener('click', () => {
+        state.mode = 'ageQuiz';
+        setFlipped(false);
+        updateModeButtons();
+        renderCardStage();
+      });
+
+      // 要復習のみフィルタ
+      dom.reviewOnlyBtn.addEventListener('click', () => {
+        state.reviewOnly = !state.reviewOnly;
+        state.currentIndex = 0;
+        setFlipped(false);
+        updateReviewOnlyButton();
+        renderCardStage();
+      });
+
+      // 検索
+      dom.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        state.currentIndex = 0;
+        setFlipped(false);
+        renderCardStage();
+      });
+
+      // フィルタリセット
+      dom.clearFiltersBtn.addEventListener('click', () => {
+        state.activeDomain = 'all';
+        state.reviewOnly = false;
+        state.searchQuery = '';
+        state.currentIndex = 0;
+        dom.searchInput.value = '';
+        setFlipped(false);
+        renderAll();
+      });
+
+      // ステータスバナー閉じる
+      dom.closeBannerBtn.addEventListener('click', hideBanner);
+
+      // タッチスワイプ操作
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      dom.flashcardWrapper.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.changedTouches || e.changedTouches.length === 0) return;
+          touchStartX = e.changedTouches[0].clientX;
+          touchStartY = e.changedTouches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      dom.flashcardWrapper.addEventListener(
+        'touchend',
+        (e) => {
+          if (!e.changedTouches || e.changedTouches.length === 0) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goNextCard();
+            else goPrevCard();
+          }
+        },
+        { passive: true }
+      );
+
+      // キーボードショートカット
+      document.addEventListener('keydown', (e) => {
+        if (!state.unlocked) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'input' || activeTag === 'textarea') return;
+
+        if (e.code === 'Space' || e.key === 'Enter') {
+          if (document.activeElement === dom.flashcardWrapper || e.code === 'Space') {
+            e.preventDefault();
+            setFlipped(!state.isFlipped);
+          }
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goNextCard();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goPrevCard();
+        } else if (e.key === '1') {
+          rateCurrentCard('mastered');
+        } else if (e.key === '2') {
+          rateCurrentCard('review');
+        } else if (e.key === '3') {
+          rateCurrentCard('unseen');
+        } else if (e.key === '4') {
+          setFlipped(!state.isFlipped);
+        }
+      });
+    }
+
+    // 初期化実行
+    loadSavedProgress();
+    bindEvents();
+    initLockScreen();
+  </script>
+</body>
+</html>
